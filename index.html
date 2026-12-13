@@ -1,1 +1,39 @@
+function getMinutes(dateString) {
 
+    if (!dateString)
+
+        return "--";
+
+
+
+    const departure =
+
+        new Date(dateString);
+
+
+
+    const now =
+
+        new Date();
+
+
+
+    const diff =
+
+        Math.round(
+
+            (departure - now) / 60000
+
+        );
+
+
+
+    if (diff <= 0)
+
+        return "à quai";
+
+
+
+    return diff + " min";
+
+}
