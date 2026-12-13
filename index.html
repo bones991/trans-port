@@ -1,39 +1,549 @@
-function getMinutes(dateString) {
+<!DOCTYPE html>
 
-    if (!dateString)
+<html lang="fr">
 
-        return "--";
+<head>
 
+<meta charset="UTF-8">
 
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    const departure =
-
-        new Date(dateString);
-
-
-
-    const now =
-
-        new Date();
+<title>Affichage Temps Réel - Transports</title>
 
 
 
-    const diff =
-
-        Math.round(
-
-            (departure - now) / 60000
-
-        );
+<style>
 
 
 
-    if (diff <= 0)
+*{
 
-        return "à quai";
+    margin:0;
 
+    padding:0;
 
-
-    return diff + " min";
+    box-sizing:border-box;
 
 }
+
+
+
+body{
+
+    background:#0f172a;
+
+    color:white;
+
+    font-family:Segoe UI, Arial, sans-serif;
+
+    height:100vh;
+
+    overflow:hidden;
+
+}
+
+
+
+.container{
+
+    height:100vh;
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+
+
+.header{
+
+    background:#1e293b;
+
+    padding:20px 40px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    border-bottom:4px solid #38bdf8;
+
+}
+
+
+
+.title{
+
+    font-size:2.5rem;
+
+    font-weight:bold;
+
+}
+
+
+
+.clock{
+
+    font-size:2rem;
+
+}
+
+
+
+.main{
+
+    flex:1;
+
+    padding:25px;
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:20px;
+
+}
+
+
+
+.card{
+
+    background:#1e293b;
+
+    border-radius:20px;
+
+    padding:25px;
+
+    box-shadow:0 8px 20px rgba(0,0,0,.3);
+
+}
+
+
+
+.card h2{
+
+    margin-bottom:20px;
+
+    font-size:1.8rem;
+
+    color:#38bdf8;
+
+}
+
+
+
+.departure{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:18px 0;
+
+    border-bottom:1px solid rgba(255,255,255,.1);
+
+}
+
+
+
+.line-info{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+
+}
+
+
+
+.badge{
+
+    min-width:80px;
+
+    text-align:center;
+
+    padding:10px;
+
+    border-radius:10px;
+
+    font-weight:bold;
+
+    font-size:1.2rem;
+
+}
+
+
+
+.tram{
+
+    background:#16a34a;
+
+}
+
+
+
+.bus{
+
+    background:#2563eb;
+
+}
+
+
+
+.destination{
+
+    font-size:1.3rem;
+
+}
+
+
+
+.time{
+
+    font-size:2rem;
+
+    font-weight:bold;
+
+    color:#fbbf24;
+
+}
+
+
+
+.footer{
+
+    background:#1e293b;
+
+    padding:12px;
+
+    text-align:center;
+
+    font-size:1rem;
+
+}
+
+
+
+.alert{
+
+    color:#ef4444;
+
+    font-weight:bold;
+
+}
+
+
+
+.weather{
+
+    font-size:1.3rem;
+
+    margin-top:8px;
+
+}
+
+
+
+</style>
+
+</head>
+
+
+
+<body>
+
+
+
+<div class="container">
+
+
+
+<div class="header">
+
+    <div class="title">
+
+        🚍 PROCHAINS PASSAGES
+
+    </div>
+
+
+
+    <div>
+
+        <div class="clock" id="clock"></div>
+
+        <div class="weather">
+
+            ☀️ 18°C
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<div class="main">
+
+
+
+<div class="card">
+
+    <h2>Départs</h2>
+
+
+
+    <div id="departures"></div>
+
+</div>
+
+
+
+<div class="card">
+
+    <h2>Information Trafic</h2>
+
+
+
+    <div class="alert">
+
+        ✅ Trafic normal sur l'ensemble du réseau
+
+    </div>
+
+
+
+    <br>
+
+
+
+    <p>
+
+        Dernière mise à jour :
+
+        <span id="updateTime"></span>
+
+    </p>
+
+
+
+</div>
+
+
+
+</div>
+
+
+
+<div class="footer">
+
+    Réseau de transport • Actualisation automatique toutes les 30 secondes
+
+</div>
+
+
+
+</div>
+
+
+
+<script>
+
+
+
+function updateClock() {
+
+
+
+    const now = new Date();
+
+
+
+    document.getElementById('clock').innerText =
+
+        now.toLocaleTimeString('fr-FR');
+
+}
+
+
+
+setInterval(updateClock,1000);
+
+updateClock();
+
+
+
+async function fetchData() {
+
+
+
+    const departures = [
+
+
+
+        {
+
+            line:"T6",
+
+            type:"tram",
+
+            destination:"Châtillon-Montrouge",
+
+            wait:"2 min"
+
+        },
+
+
+
+        {
+
+            line:"T6",
+
+            type:"tram",
+
+            destination:"Viroflay Rive Droite",
+
+            wait:"5 min"
+
+        },
+
+
+
+        {
+
+            line:"179",
+
+            type:"bus",
+
+            destination:"Pont de Sèvres",
+
+            wait:"3 min"
+
+        },
+
+
+
+        {
+
+            line:"291",
+
+            type:"bus",
+
+            destination:"Vélizy 2",
+
+            wait:"8 min"
+
+        }
+
+
+
+    ];
+
+
+
+    renderDepartures(departures);
+
+}
+
+
+
+function renderDepartures(departures){
+
+
+
+    const container =
+
+        document.getElementById('departures');
+
+
+
+    container.innerHTML='';
+
+
+
+    departures.forEach(dep => {
+
+
+
+        container.innerHTML += `
+
+
+
+        <div class="departure">
+
+
+
+            <div class="line-info">
+
+
+
+                <div class="badge ${dep.type}">
+
+                    ${dep.line}
+
+                </div>
+
+
+
+                <div class="destination">
+
+                    ${dep.destination}
+
+                </div>
+
+
+
+            </div>
+
+
+
+            <div class="time">
+
+                ${dep.wait}
+
+            </div>
+
+
+
+        </div>
+
+
+
+        `;
+
+
+
+    });
+
+
+
+    document.getElementById('updateTime').innerText =
+
+        new Date().toLocaleTimeString('fr-FR');
+
+}
+
+
+
+fetchData();
+
+
+
+setInterval(fetchData,30000);
+
+
+
+</script>
+
+
+
+</body>
+
+</html>
